@@ -36,12 +36,20 @@ export function startOAuthServer(options: OAuthServerOptions): http.Server {
         const state = crypto.randomBytes(24).toString("hex");
         pendingStates.set(state, Date.now() + 10 * 60 * 1000);
 
+        const rawScope = requestUrl.searchParams.get("scope")?.trim();
+        const scope = rawScope && rawScope.length > 0 ? rawScope : "identify";
+        const integrationType = requestUrl.searchParams.get("integration_type")?.trim();
+
         const authorizeUrl = new URL("https://discord.com/oauth2/authorize");
         authorizeUrl.searchParams.set("client_id", clientId);
         authorizeUrl.searchParams.set("redirect_uri", redirectUri);
         authorizeUrl.searchParams.set("response_type", "code");
-        authorizeUrl.searchParams.set("scope", "identify");
+        authorizeUrl.searchParams.set("scope", scope);
         authorizeUrl.searchParams.set("state", state);
+
+        if (integrationType) {
+          authorizeUrl.searchParams.set("integration_type", integrationType);
+        }
 
         res.writeHead(302, { Location: authorizeUrl.toString() });
         res.end();
@@ -49,10 +57,15 @@ export function startOAuthServer(options: OAuthServerOptions): http.Server {
       }
 
       if (requestUrl.pathname === "/auth/discord/callback") {
+        console.log("OAuth callback query:", requestUrl.searchParams.toString());
+
         const errorParam = requestUrl.searchParams.get("error");
+        const errorDesc = requestUrl.searchParams.get("error_description");
         if (errorParam) {
           res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
-          res.end(`Discord OAuth cancelled or denied: ${errorParam}`);
+          res.end(
+            `Discord OAuth error (${errorParam})${errorDesc ? `: ${errorDesc}` : ""}`
+          );
           return;
         }
 
@@ -61,7 +74,9 @@ export function startOAuthServer(options: OAuthServerOptions): http.Server {
 
         if (!code || !state) {
           res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
-          res.end("Missing authorization code or state parameter.");
+          res.end(
+            `Missing authorization code or state parameter. Start login at http://localhost:${port}/auth/discord/login. Received params: ${requestUrl.searchParams.toString() || "(none)"}`
+          );
           return;
         }
 
@@ -69,7 +84,7 @@ export function startOAuthServer(options: OAuthServerOptions): http.Server {
         pendingStates.delete(state);
         if (!expiresAtState || expiresAtState < Date.now()) {
           res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
-          res.end("Invalid or expired OAuth state token.");
+          res.end("Invalid or expired OAuth state token. Start again at /auth/discord/login.");
           return;
         }
 
@@ -123,7 +138,9 @@ export function startOAuthServer(options: OAuthServerOptions): http.Server {
         });
 
         res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
-        res.end(`Linked Discord account @${userData.username} (${userData.id}). You can return to Discord.`);
+        res.end(
+          `Linked Discord account @${userData.username} (${userData.id}). Granted scopes: ${tokenData.scope}`
+        );
         return;
       }
 
