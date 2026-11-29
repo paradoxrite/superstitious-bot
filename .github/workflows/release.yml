@@ -47,7 +47,34 @@ jobs:
           const targetVersion = process.argv[1];
 
           if (/^\d+\.\d+\.\d+$/.test(targetVersion) && pkg.version !== targetVersion) {
-            pkg.version = targetVersion;
+            pkg["version"] = targetVersion;
+            fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
+          }
+          console.log(pkg.version);
+          ' "$CLEAN_VERSION")
+
+          echo "VERSION=$RESOLVED_VERSION" >> "$GITHUB_ENV"
+
+          if [[ -n "$(git status --porcelain package.json)" ]]; then
+            git add package.json
+            git commit -m "chore: set version to $RESOLVED_VERSION [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+      
+      - name: Sync package.json version from branch name
+        run: |
+          BRANCH_NAME="${GITHUB_REF_NAME}"
+          CLEAN_VERSION="${BRANCH_NAME#v}"
+
+          RESOLVED_VERSION=$(node -e '
+          const fs = require("fs");
+          const pkgPath = "./package-lock.json";
+          const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+          const targetVersion = process.argv[1];
+
+          if (/^\d+\.\d+\.\d+$/.test(targetVersion) && pkg.version !== targetVersion) {
+            pkg["version"] = targetVersion;
+            pkg["packages"][""]["version"];
             fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
           }
           console.log(pkg.version);

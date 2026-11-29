@@ -33,9 +33,11 @@ if (!token) {
 const client = new ExtendedClient();
 
 // Initialize subsystems, commands, and events
-clientManager(client);
-loadCommands(client);
-loadEvents(client);
+if (process.env.TOKEN && process.env.CLIENT_ID) {
+  clientManager(client);
+  loadCommands(client, token, process.env.CLIENT_ID);
+  loadEvents(client);
+}
 
 // Log in to Discord securely
 client.login(token);
