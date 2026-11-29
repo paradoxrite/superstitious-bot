@@ -1,6 +1,6 @@
 {
   "name": "superstitious-bot",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Modular TypeScript Discord.js bot for Mauu's Shrimp Town",
   "main": "dist/index.js",
   "scripts": {
