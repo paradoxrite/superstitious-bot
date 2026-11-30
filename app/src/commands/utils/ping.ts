@@ -1,4 +1,5 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction } from 'discord.js';
+import { CommandInterface } from '../../structure/Interface';
 
 export default {
     data: new SlashCommandBuilder()
@@ -11,4 +12,4 @@ export default {
 
         await interaction.editReply(`Pong! 🏓\nRoundtrip Latency: **${latency}ms**\nAPI Latency: **${apiLatency}ms**`);
     },
-};
+} as CommandInterface;

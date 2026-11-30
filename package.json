@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "deploy": "node dist/deploy-commands.js"
   },
   "dependencies": {
     "better-sqlite3": "13.2.0",
@@ -17,7 +18,7 @@
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^20.19.43",
     "tsx": "^4.7.0",
-    "typescript": "^5.3.3"
+    "typescript": "^7.0.2"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,

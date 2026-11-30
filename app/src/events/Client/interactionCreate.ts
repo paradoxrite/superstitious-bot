@@ -1,8 +1,9 @@
-import { Interaction } from 'discord.js';
+import { Events, Interaction } from 'discord.js';
 import { ExtendedClient } from '../../structure/ExtendedClient';
+import { EventInterface } from '../../structure/Interface';
 
 export default {
-    name: 'interactionCreate',
+    name: Events.InteractionCreate,
     async execute(interaction: Interaction) {
         if (!interaction.isChatInputCommand()) return;
 
@@ -21,4 +22,4 @@ export default {
             }
         }
     },
-};
+} as EventInterface<[Interaction]>;

@@ -1,0 +1,1 @@
+docker exec -w /bot superstitious-bot node run deploy

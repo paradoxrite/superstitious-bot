@@ -1,8 +1,9 @@
-import { Guild } from 'discord.js';
+import { Events, Guild } from 'discord.js';
+import { EventInterface } from '../../structure/Interface';
 
 export default {
-    name: 'guildCreate',
+    name: Events.GuildCreate,
     async execute(guild: Guild) {
-        console.log(`[GuildCreate] Joined new server: ${guild.name} (${guild.id})`);
+        console.log(`[Guild Create] Joined new server: ${guild.name} (${guild.id})`);
     },
-};
+} as EventInterface<[Guild]>;
