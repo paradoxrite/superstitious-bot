@@ -47,7 +47,7 @@ jobs:
           const targetVersion = process.argv[1];
 
           if (/^\d+\.\d+\.\d+$/.test(targetVersion) && pkg.version !== targetVersion) {
-            pkg["version"] = targetVersion;
+            pkg.version = targetVersion;
             fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
           }
           console.log(pkg.version);
@@ -61,7 +61,7 @@ jobs:
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
       
-      - name: Sync package.json version from branch name
+      - name: Sync package-lock.json version from branch name
         run: |
           BRANCH_NAME="${GITHUB_REF_NAME}"
           CLEAN_VERSION="${BRANCH_NAME#v}"
@@ -73,8 +73,7 @@ jobs:
           const targetVersion = process.argv[1];
 
           if (/^\d+\.\d+\.\d+$/.test(targetVersion) && pkg.version !== targetVersion) {
-            pkg["version"] = targetVersion;
-            pkg["packages"][""]["version"];
+            pkg.packages[""].version = targetVersion;
             fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
           }
           console.log(pkg.version);
